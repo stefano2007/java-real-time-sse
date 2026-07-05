@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cliente SSE Java</title>
+</head>
+<body>
+<h1>Atualizações do Servidor:</h1>
+<div id="eventos"></div>
+
+<script>
+    // Abre a conexão com o endpoint do Spring Boot
+    const eventSource = new EventSource("http://localhost:8080/api/stream/redis");
+
+    // Escuta o evento específico que nomeamos no backend ("notificacoes")
+    eventSource.addEventListener("notificacoes", (event) => {
+        console.log("Evento do servidor:", event);
+        const novoElemento = document.createElement("p");
+        novoElemento.textContent = `Mensagem recebida: ${event.data}`;
+        document.getElementById("eventos").appendChild(novoElemento);
+    });
+
+    // Tratamento de erros ou fechamento de conexão
+    eventSource.onerror = (error) => {
+        console.error("Erro na conexão SSE:", error);
+        eventSource.close(); // Fecha se não quiser reconexão automática
+    };
+</script>
+</body>
+</html>
